@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>售货机客户学院 · 开机调试与故障处理视频</title>
+<meta name="description" content="售货机开户交付视频库：开机通电、首次调试、支付联网、常见故障处理，打开网页即可观看，无需下载。" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e4572e'/%3E%3Crect x='14' y='12' width='36' height='40' rx='6' fill='none' stroke='white' stroke-width='4'/%3E%3Cpath d='M22 24h20M22 33h20' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://miaoda.feishu.cn" />
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" />
+<style>
+/* ============ 基础变量 ============ */
+:root{
+  --ink:#161310;
+  --ink-2:#3c352e;
+  --muted:#7b7167;
+  --paper:#faf6f0;
+  --paper-2:#f2ece2;
+  --card:#ffffff;
+  --line:rgba(22,19,16,.10);
+  --line-strong:rgba(22,19,16,.16);
+  --brand:#e4572e;
+  --brand-deep:#c8451f;
+  --brand-soft:#fdece5;
+  --dark:#14110e;
+  --dark-2:#1d1915;
+  --radius:18px;
+  --shadow-s:0 1px 2px rgba(22,19,16,.05), 0 6px 18px rgba(22,19,16,.05);
+  --shadow-m:0 2px 4px rgba(22,19,16,.05), 0 18px 40px rgba(22,19,16,.09);
+  --shadow-l:0 30px 70px rgba(10,8,6,.35);
+  --nav-h:66px;
+  --font:"Noto Sans SC","PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;font-family:var(--font);color:var(--ink);background:var(--paper);
+  font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased;
+}
+body.lock{overflow:hidden}
+img,svg{display:block;max-width:100%}
+[hidden]{display:none!important}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input{font-family:inherit}
+h1,h2,h3,h4,p{margin:0}
+::selection{background:rgba(228,87,46,.22)}
+:focus-visible{outline:3px solid rgba(228,87,46,.5);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1180px,calc(100% - 48px));margin-inline:auto}
+
+/* ============ 顶部导航 ============ */
+.nav{
+  position:fixed;inset:0 0 auto 0;z-index:80;height:var(--nav-h);
+  display:flex;align-items:center;
+  color:#fff;transition:background .3s ease, box-shadow .3s ease, border-color .3s ease;
+  border-bottom:1px solid transparent;
+}
+.nav.solid{background:rgba(18,15,12,.88);backdrop-filter:blur(14px) saturate(150%);border-bottom-color:rgba(255,255,255,.10)}
+.nav .wrap{display:flex;align-items:center;gap:28px;width:min(1180px,calc(100% - 48px))}
+.brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.brand-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#f0703f,#d4451f);display:grid;place-items:center;box-shadow:0 6px 16px rgba(228,87,46,.4)}
+.brand-name{font-weight:900;letter-spacing:.02em;font-size:16px;line-height:1.15}
+.brand-sub{font-size:11px;letter-spacing:.16em;color:rgba(255,255,255,.55);text-transform:uppercase}
+.nav-links{display:flex;gap:26px;margin-left:auto;font-size:14.5px;color:rgba(255,255,255,.75)}
+.nav-links a{position:relative;padding:6px 0;transition:color .2s}
+.nav-links a:hover{color:#fff}
+.nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--brand);transform:scaleX(0);transform-origin:left;transition:transform .25s}
+.nav-links a:hover::after{transform:scaleX(1)}
+.nav-tel{display:inline-flex;align-items:center;gap:8px;background:var(--brand);color:#fff;padding:9px 18px;border-radius:999px;font-size:14px;font-weight:700;box-shadow:0 8px 20px rgba(228,87,46,.32);transition:transform .2s, background .2s}
+.nav-tel:hover{background:var(--brand-deep);transform:translateY(-1px)}
+
+/* ============ 首屏 ============ */
+.hero{
+  position:relative;overflow:hidden;color:#fff;
+  background:
+    radial-gradient(900px 520px at 78% 8%, rgba(228,87,46,.34), transparent 62%),
+    radial-gradient(700px 420px at 6% 88%, rgba(255,196,120,.12), transparent 65%),
+    linear-gradient(160deg,#191512 0%,#100e0c 58%,#1a1410 100%);
+  padding:calc(var(--nav-h) + 78px) 0 132px;
+}
+.hero::after{ /* 细网格纹理 */
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(80% 70% at 50% 30%,#000 30%,transparent 100%);
+  -webkit-mask-image:radial-gradient(80% 70% at 50% 30%,#000 30%,transparent 100%);
+}
+.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:56px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12.5px;letter-spacing:.14em;color:rgba(255,255,255,.72);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);padding:6px 14px;border-radius:999px;text-transform:uppercase}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:#ff8a5c;box-shadow:0 0 0 4px rgba(255,138,92,.18)}
+.hero h1{
+  margin:22px 0 18px;font-size:clamp(30px,4.1vw,52px);line-height:1.2;font-weight:900;letter-spacing:-.01em;
+}
+.hero h1 em{font-style:normal;color:#ff8a5c;position:relative;white-space:nowrap}
+.hero h1 em::after{content:"";position:absolute;left:0;right:0;bottom:.06em;height:.34em;background:rgba(228,87,46,.28);border-radius:4px;z-index:-1}
+.hero-lead{max-width:520px;color:rgba(255,255,255,.72);font-size:16.5px;line-height:1.8}
+.hero-lead b{color:#fff;font-weight:700}
+
+/* 搜索 */
+.search{margin-top:30px;max-width:560px}
+.search-box{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:8px 8px 8px 16px;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.search-box svg{flex:0 0 auto;color:#9a9187}
+.search-box input{flex:1;border:0;outline:0;background:none;font-size:15.5px;color:var(--ink);padding:10px 0;min-width:0}
+.search-box input::placeholder{color:#a79e93}
+.search-box button{flex:0 0 auto;background:var(--brand);color:#fff;font-weight:700;font-size:14.5px;padding:11px 22px;border-radius:10px;transition:background .2s}
+.search-box button:hover{background:var(--brand-deep)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;font-size:13px;color:rgba(255,255,255,.62);align-items:center}
+.chips span{color:rgba(255,255,255,.42)}
+.chip{padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:rgba(255,255,255,.82);transition:.2s}
+.chip:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff}
+
+/* 数据条 */
+.stats{display:flex;flex-wrap:wrap;gap:0;margin-top:38px}
+.stat{padding-right:30px;margin-right:30px;border-right:1px solid rgba(255,255,255,.14)}
+.stat:last-child{border:0;margin:0;padding:0}
+.stat b{display:block;font-size:24px;font-weight:900;letter-spacing:-.01em}
+.stat span{font-size:12.5px;color:rgba(255,255,255,.55);letter-spacing:.04em}
+
+/* 首屏插画 */
+.hero-art{position:relative;display:grid;place-items:center;min-height:420px}
+.hero-art::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(228,87,46,.34),transparent 68%);filter:blur(12px)}
+.hero-art svg{position:relative;width:min(100%,400px);filter:drop-shadow(0 30px 50px rgba(0,0,0,.45))}
+.float-tag{
+  position:absolute;display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500;
+  background:rgba(28,23,19,.82);border:1px solid rgba(255,255,255,.14);color:#fff;
+  padding:7px 13px;border-radius:999px;backdrop-filter:blur(8px);box-shadow:0 10px 24px rgba(0,0,0,.3);
+  animation:bob 5.5s ease-in-out infinite;
+}
+.float-tag i{width:16px;height:16px;border-radius:50%;background:var(--brand);display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:700;color:#fff;flex:0 0 auto}
+.float-tag.t1{top:12%;right:-2%}
+.float-tag.t2{top:44%;left:-6%;animation-delay:-1.8s}
+.float-tag.t3{bottom:12%;right:4%;animation-delay:-3.4s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+
+/* ============ 上手五步 ============ */
+.steps-wrap{margin-top:-72px;position:relative;z-index:5}
+.steps-card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow-m);padding:34px 34px 28px}
+.steps-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:26px;flex-wrap:wrap}
+.steps-head h2{font-size:21px;font-weight:900;letter-spacing:-.01em}
+.steps-head p{font-size:13.5px;color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;counter-reset:s}
+.step{position:relative;padding:0 18px 0 0;counter-increment:s}
+.step::before{ /* 连接线 */
+  content:"";position:absolute;top:17px;left:36px;right:0;height:1px;background:repeating-linear-gradient(90deg,var(--line-strong) 0 5px,transparent 5px 10px);
+}
+.step:last-child::before{display:none}
+.step-no{position:relative;z-index:1;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand-deep);font-weight:900;font-size:14px;border:1px solid rgba(228,87,46,.22);margin-bottom:14px}
+.step.done .step-no{background:var(--brand);color:#fff;border-color:transparent}
+.step h3{font-size:15px;font-weight:700;margin-bottom:6px}
+.step p{font-size:13px;color:var(--muted);line-height:1.6}
+.step .t{display:inline-block;margin-top:8px;font-size:11.5px;color:#9a9187;background:var(--paper-2);border-radius:6px;padding:2px 7px}
+
+/* ============ 区块通用 ============ */
+section{scroll-margin-top:calc(var(--nav-h) + 16px)}
+#steps{scroll-margin-top:calc(var(--nav-h) + 16px)}
+.section{padding:76px 0}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:30px;flex-wrap:wrap}
+.sec-label{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--brand-deep);text-transform:uppercase;margin-bottom:10px}
+.sec-label::before{content:"";width:18px;height:2px;background:var(--brand);border-radius:2px}
+.sec-head h2{font-size:clamp(24px,2.6vw,32px);font-weight:900;letter-spacing:-.01em;line-height:1.3}
+.sec-head .desc{margin-top:8px;color:var(--muted);font-size:14.5px;max-width:560px}
+
+/* 预览提示 */
+.notice{display:flex;align-items:flex-start;gap:10px;background:#fff5ee;border:1px solid rgba(228,87,46,.22);color:#8a4022;border-radius:12px;padding:12px 16px;font-size:13.5px;margin-bottom:24px}
+.notice svg{flex:0 0 auto;margin-top:2px}
+
+/* ============ 视频库 ============ */
+#videos{padding-top:64px}
+.filter-bar{
+  position:sticky;top:var(--nav-h);z-index:40;
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  background:rgba(250,246,240,.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+  padding:14px 0;margin-bottom:26px;
+}
+.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.tabs::-webkit-scrollbar{display:none}
+.tab{white-space:nowrap;font-size:14px;color:var(--ink-2);padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;transition:.2s}
+.tab:hover{border-color:rgba(228,87,46,.4);color:var(--brand-deep)}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tab.on:hover{color:#fff}
+.filter-search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 12px;height:38px;flex:0 0 210px}
+.filter-search svg{color:#a79e93;flex:0 0 auto}
+.filter-search input{border:0;outline:0;background:none;font-size:13.5px;width:100%;min-width:0;color:var(--ink)}
+.result-line{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px;font-size:13.5px;color:var(--muted);flex-wrap:wrap}
+.result-line b{color:var(--ink);font-weight:700}
+.clear-btn{color:var(--brand-deep);font-weight:700;font-size:13.5px}
+
+.v-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:22px}
+.v-card{
+  position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;text-align:left;box-shadow:var(--shadow-s);
+  transition:transform .28s cubic-bezier(.2,.7,.3,1),box-shadow .28s,border-color .28s;
+  display:flex;flex-direction:column;
+  cursor:pointer;
+}
+.v-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-m);border-color:rgba(228,87,46,.28)}
+.thumb{position:relative;aspect-ratio:16/9;overflow:hidden;background:linear-gradient(150deg,#221d18,#15110e);display:grid;place-items:center}
+.thumb::before{ /* 类目光晕 */
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(120% 100% at 18% 0%,var(--glow,rgba(228,87,46,.42)),transparent 62%);
+  opacity:.9;transition:opacity .3s,transform .5s;
+}
+.v-card:hover .thumb::before{opacity:1;transform:scale(1.06)}
+.thumb svg.art{position:relative;width:52%;max-width:150px;opacity:.9;color:rgba(255,255,255,.9)}
+.thumb .grain{position:absolute;inset:0;opacity:.5;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:26px 26px;mask-image:radial-gradient(70% 70% at 60% 40%,#000,transparent);-webkit-mask-image:radial-gradient(70% 70% at 60% 40%,#000,transparent)}
+.play{
+  position:absolute;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.94);
+  display:grid;place-items:center;color:var(--ink);box-shadow:0 10px 24px rgba(0,0,0,.35);
+  transition:transform .28s,background .28s;
+}
+.play svg{margin-left:2px}
+.v-card:hover .play{transform:scale(1.1);background:#fff}
+.dur{position:absolute;right:10px;bottom:10px;font-size:11.5px;font-weight:700;color:#fff;background:rgba(10,8,6,.72);border-radius:6px;padding:2px 7px;letter-spacing:.02em;backdrop-filter:blur(4px)}
+.badge-must{position:absolute;left:10px;top:10px;font-size:11px;font-weight:700;color:#fff;background:var(--brand);border-radius:6px;padding:3px 8px;box-shadow:0 4px 12px rgba(228,87,46,.4)}
+.v-body{padding:15px 16px 17px;display:flex;flex-direction:column;gap:7px;flex:1}
+.v-cat{font-size:11.5px;font-weight:700;letter-spacing:.04em;color:var(--brand-deep)}
+.v-title{font-size:15.5px;font-weight:700;line-height:1.5;letter-spacing:-.005em}
+.v-desc{font-size:13px;color:var(--muted);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.v-foot{margin-top:auto;padding-top:10px;display:flex;align-items:center;gap:6px;font-size:12px;color:#a79e93;border-top:1px dashed var(--line)}
+.v-foot .dot{width:3px;height:3px;border-radius:50%;background:#c9c0b5}
+
+.empty{text-align:center;padding:70px 20px;color:var(--muted);border:1px dashed var(--line-strong);border-radius:18px;background:#fff}
+.empty h3{font-size:17px;color:var(--ink);margin-bottom:6px}
+.empty p{font-size:14px}
+
+/* ============ 故障速查 ============ */
+#faq{background:linear-gradient(180deg,var(--paper) 0%,var(--paper-2) 100%)}
+.faq-layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:52px;align-items:start}
+.faq-side{position:sticky;top:calc(var(--nav-h) + 30px)}
+.faq-side h2{font-size:clamp(24px,2.6vw,31px);font-weight:900;line-height:1.35;letter-spacing:-.01em}
+.faq-side p{margin-top:14px;color:var(--muted);font-size:14.5px;line-height:1.75}
+.faq-side .hint{display:flex;gap:10px;margin-top:22px;padding:14px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:13px;color:var(--ink-2);line-height:1.6}
+.faq-side .hint svg{flex:0 0 auto;color:var(--brand);margin-top:2px}
+.acc{display:flex;flex-direction:column;gap:12px}
+details.item{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+details.item[open]{border-color:rgba(228,87,46,.32);box-shadow:var(--shadow-s)}
+details.item summary{
+  list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;
+  padding:18px 20px;font-size:15.5px;font-weight:700;letter-spacing:-.005em;
+}
+details.item summary::-webkit-details-marker{display:none}
+details.item summary .q{width:26px;height:26px;flex:0 0 auto;border-radius:8px;background:var(--paper-2);color:var(--brand-deep);display:grid;place-items:center;font-size:12px;font-weight:900}
+details.item[open] summary .q{background:var(--brand);color:#fff}
+details.item summary .arw{margin-left:auto;flex:0 0 auto;color:#a79e93;transition:transform .25s}
+details.item[open] summary .arw{transform:rotate(180deg)}
+.acc-body{padding:0 20px 20px 60px;font-size:14px;color:var(--ink-2)}
+.acc-body ol{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:7px;line-height:1.7}
+.acc-body ol li::marker{color:var(--brand);font-weight:700}
+.acc-body .watch{
+  display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-size:13px;font-weight:700;
+  color:var(--brand-deep);background:var(--brand-soft);border:1px solid rgba(228,87,46,.2);
+  padding:7px 13px;border-radius:999px;transition:.2s;
+}
+.acc-body .watch:hover{background:var(--brand);color:#fff;border-color:transparent}
+
+/* ============ 联系 ============ */
+.contact{padding:0 0 88px}
+.contact-card{
+  background:
+    radial-gradient(600px 300px at 88% 0%,rgba(228,87,46,.36),transparent 62%),
+    linear-gradient(140deg,#1b1613,#100d0b);
+  color:#fff;border-radius:26px;padding:52px;position:relative;overflow:hidden;
+  box-shadow:var(--shadow-m);
+}
+.contact-card::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:52px 52px;mask-image:radial-gradient(70% 80% at 80% 0%,#000,transparent);-webkit-mask-image:radial-gradient(70% 80% at 80% 0%,#000,transparent);pointer-events:none}
+.contact-inner{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:44px;align-items:center}
+.contact h2{font-size:clamp(23px,2.5vw,30px);font-weight:900;line-height:1.35}
+.contact p{color:rgba(255,255,255,.66);margin-top:10px;font-size:14.5px}
+.ways{display:grid;gap:12px}
+.way{display:flex;align-items:center;gap:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:15px 18px;transition:.2s}
+.way:hover{background:rgba(255,255,255,.11);border-color:rgba(255,255,255,.22)}
+.way-ico{width:40px;height:40px;border-radius:11px;background:rgba(228,87,46,.2);display:grid;place-items:center;color:#ff9c74;flex:0 0 auto}
+.way-t{display:block;font-size:11.5px;color:rgba(255,255,255,.5);letter-spacing:.06em}
+.way-v{display:block;margin-top:2px;font-size:15.5px;font-weight:700;letter-spacing:.01em}
+.way-x{display:block;margin-top:3px;font-size:12px;color:rgba(255,255,255,.42)}
+
+/* ============ 页脚 ============ */
+footer{border-top:1px solid var(--line);padding:34px 0 44px;font-size:13px;color:var(--muted)}
+.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+.foot-links{display:flex;gap:20px}
+.foot-links a:hover{color:var(--brand-deep)}
+
+/* ============ 视频弹窗 ============ */
+.v-modal{position:fixed;inset:0;z-index:120;display:none;padding:20px}
+.v-modal.on{display:flex;align-items:center;justify-content:center}
+.v-mask{position:absolute;inset:0;background:rgba(10,8,6,.78);backdrop-filter:blur(6px);animation:fade .22s ease}
+.v-dialog{
+  position:relative;z-index:1;width:min(900px,100%);max-height:calc(100dvh - 40px);
+  display:flex;flex-direction:column;
+  background:#17130f;border:1px solid rgba(255,255,255,.1);border-radius:18px;overflow:hidden;
+  box-shadow:var(--shadow-l);animation:pop .26s cubic-bezier(.2,.8,.3,1);
+}
+.v-close{position:absolute;right:10px;top:10px;z-index:3;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;display:grid;place-items:center;transition:.2s}
+.v-close:hover{background:var(--brand)}
+.v-stage{position:relative;width:100%;aspect-ratio:16/9;max-height:calc(100dvh - 200px);flex:0 0 auto;background:#0b0908;display:grid;place-items:center;overflow:hidden}
+.v-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.v-holder{text-align:center;color:#fff;padding:24px;max-width:420px}
+.v-holder .ico{width:64px;height:64px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center;background:rgba(228,87,46,.16);border:1px solid rgba(228,87,46,.35);color:#ff9c74}
+.v-holder h3{font-size:18px;font-weight:800}
+.v-holder p{margin-top:8px;font-size:13.5px;color:rgba(255,255,255,.6);line-height:1.7}
+.v-holder .file{margin-top:14px;display:inline-block;font-size:12px;color:rgba(255,255,255,.45);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:4px 9px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.v-meta{padding:14px 22px 18px;color:#fff;overflow:auto;min-height:0}
+.v-meta .k{font-size:11.5px;color:#ff9c74;font-weight:700;letter-spacing:.06em;margin-bottom:6px}
+.v-meta h3{font-size:17px;font-weight:800;line-height:1.4}
+.v-meta p{margin-top:6px;font-size:13px;color:rgba(255,255,255,.55)}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+
+/* ============ 响应式 ============ */
+@media (max-width:1080px){
+  .hero .wrap{grid-template-columns:1fr;gap:40px}
+  .hero-art{min-height:340px;order:2}
+  .hero-art svg{width:min(78%,320px)}
+  .float-tag.t2{left:2%}
+  .steps{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:26px}
+  .step::before{display:none}
+  .faq-layout{grid-template-columns:1fr;gap:28px}
+  .faq-side{position:static}
+  .contact-inner{grid-template-columns:1fr;gap:30px}
+}
+@media (max-width:860px){
+  .nav-links{display:none}
+  .nav-tel{margin-left:auto}
+  .v-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+  .v-title{font-size:15px}
+}
+@media (max-width:760px){
+  :root{--nav-h:60px}
+  .wrap{width:calc(100% - 32px)}
+  .hero{padding:calc(var(--nav-h) + 46px) 0 116px}
+  .hero-lead{font-size:15.5px}
+  .search-box{padding:6px 6px 6px 12px}
+  .search-box button{padding:10px 16px}
+  .stats{margin-top:28px;gap:18px}
+  .stat{padding:0 20px 0 0;margin:0}
+  .stat b{font-size:20px}
+  .stat span{font-size:11.5px}
+  .hero-art{min-height:280px}
+  .float-tag{font-size:11px;padding:5px 10px}
+  .steps-wrap{margin-top:-56px}
+  .steps-card{padding:24px 20px 22px;border-radius:18px}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:22px}
+  .section{padding:54px 0}
+  #videos{padding-top:44px}
+  .filter-bar{top:var(--nav-h);padding:12px 0;gap:10px}
+  .filter-search{flex:1 1 100%;order:2;height:40px}
+  .faq-layout{gap:22px}
+  .acc-body{padding:0 16px 18px 16px}
+  details.item summary{padding:16px;gap:10px;font-size:15px}
+  .contact-card{padding:30px 22px;border-radius:20px}
+  .contact{padding-bottom:60px}
+  .v-modal{padding:10px}
+  .v-dialog{width:100%;max-height:calc(100dvh - 20px);border-radius:14px}
+  .v-stage{aspect-ratio:auto;height:calc(100dvh - 210px);max-height:560px}
+  .v-holder{padding:18px}
+  .v-holder .ico{width:52px;height:52px;margin-bottom:12px}
+  .v-holder h3{font-size:16px}
+  .v-meta{padding:12px 16px 14px}
+  .v-meta h3{font-size:15.5px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= 导航 ================= -->
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="返回顶部">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
+          <rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8"/>
+        </svg>
+      </span>
+      <span>
+        <span class="brand-name">板凳社区</span>
+        <span class="brand-sub">Vending Care</span>
+      </span>
+    </a>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#videos">视频教程</a>
+      <a href="#steps">上手指南</a>
+      <a href="#faq">故障速查</a>
+      <a href="#contact">联系我们</a>
+    </nav>
+    <a class="nav-tel" href="#contact">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.8a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.8 2Z"/></svg>
+      售后电话
+    </a>
+  </div>
+</header>
+
+<!-- ================= 首屏 ================= -->
+<section class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-copy">
+      <span class="eyebrow"><i class="dot"></i>开户交付 · 客户自助视频库</span>
+      <h1>机器到手，<br>跟着视频<em>做一遍</em>就会</h1>
+      <p class="hero-lead">开机通电、首次调试、支付联网、常见故障——都按步骤录成了短视频。<b>不用等邮件、不用下载附件</b>，手机点开就能看。</p>
+
+      <form class="search" id="searchForm" role="search">
+        <div class="search-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="searchInput" type="search" placeholder="搜索你要解决的问题，如：开机 / 联网 / 不出货" aria-label="搜索视频" autocomplete="off" />
+          <button type="submit">搜索</button>
+        </div>
+        <div class="chips">
+          <span>常搜：</span>
+          <button type="button" class="chip" data-q="开机">机器怎么开机</button>
+          <button type="button" class="chip" data-q="联网">连不上网</button>
+          <button type="button" class="chip" data-q="不出货">付了钱不出货</button>
+          <button type="button" class="chip" data-q="不制冷">不制冷</button>
+        </div>
+      </form>
+
+      <div class="stats">
+        <div class="stat"><b>20</b><span>段操作视频</span></div>
+        <div class="stat"><b>5</b><span>大使用场景</span></div>
+        <div class="stat"><b>4 分钟</b><span>平均单条时长</span></div>
+        <div class="stat"><b>免登录</b><span>手机电脑都能看</span></div>
+      </div>
+    </div>
+
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 420 520" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="body" x1="80" y1="30" x2="360" y2="500" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#2b2520"/><stop offset="1" stop-color="#191512"/>
+          </linearGradient>
+          <linearGradient id="glass" x1="86" y1="70" x2="262" y2="320" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#ff9c74" stop-opacity=".22"/><stop offset="1" stop-color="#ffffff" stop-opacity=".03"/>
+          </linearGradient>
+          <linearGradient id="screen" x1="278" y1="92" x2="342" y2="140" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#ff8a5c" stop-opacity=".55"/><stop offset="1" stop-color="#ff8a5c" stop-opacity=".12"/>
+          </linearGradient>
+        </defs>
+        <rect x="60" y="40" width="300" height="440" rx="20" fill="url(#body)" stroke="rgba(255,255,255,.2)" stroke-width="1.5"/>
+        <rect x="60" y="40" width="300" height="440" rx="20" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
+        <!-- 玻璃橱窗 -->
+        <rect x="84" y="66" width="180" height="252" rx="10" fill="url(#glass)" stroke="rgba(255,255,255,.22)" stroke-width="1.2"/>
+        <path d="M90 148h168M90 216h168" stroke="rgba(255,255,255,.18)" stroke-width="1.4"/>
+        <!-- 商品 -->
+        <g fill="rgba(255,255,255,.55)">
+          <circle cx="108" cy="118" r="9"/><circle cx="138" cy="118" r="9"/><circle cx="168" cy="118" r="9"/><circle cx="198" cy="118" r="9"/><circle cx="228" cy="118" r="9"/>
+        </g>
+        <g fill="rgba(255,138,92,.7)">
+          <rect x="98" y="176" width="18" height="26" rx="4"/><rect x="128" y="176" width="18" height="26" rx="4"/><rect x="158" y="176" width="18" height="26" rx="4"/><rect x="188" y="176" width="18" height="26" rx="4"/><rect x="218" y="176" width="18" height="26" rx="4"/>
+        </g>
+        <g fill="rgba(255,255,255,.32)">
+          <rect x="98" y="242" width="18" height="26" rx="4"/><rect x="128" y="242" width="18" height="26" rx="4"/><rect x="158" y="242" width="18" height="26" rx="4"/><rect x="188" y="242" width="18" height="26" rx="4"/><rect x="218" y="242" width="18" height="26" rx="4"/>
+        </g>
+        <!-- 右侧操作面板 -->
+        <rect x="278" y="66" width="64" height="252" rx="10" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.14)"/>
+        <rect x="288" y="80" width="44" height="40" rx="5" fill="url(#screen)" stroke="rgba(255,138,92,.35)"/>
+        <g fill="rgba(255,255,255,.45)">
+          <circle cx="298" cy="142" r="4.5"/><circle cx="310" cy="142" r="4.5"/><circle cx="322" cy="142" r="4.5"/>
+          <circle cx="298" cy="158" r="4.5"/><circle cx="310" cy="158" r="4.5"/><circle cx="322" cy="158" r="4.5"/>
+          <circle cx="298" cy="174" r="4.5"/><circle cx="310" cy="174" r="4.5"/><circle cx="322" cy="174" r="4.5"/>
+        </g>
+        <rect x="292" y="196" width="36" height="7" rx="3.5" fill="rgba(255,138,92,.6)"/>
+        <rect x="292" y="212" width="36" height="3" rx="1.5" fill="rgba(255,255,255,.18)"/>
+        <rect x="292" y="222" width="36" height="3" rx="1.5" fill="rgba(255,255,255,.18)"/>
+        <!-- 取货口 -->
+        <rect x="84" y="344" width="180" height="60" rx="9" fill="#0d0b09" stroke="rgba(255,255,255,.16)"/>
+        <rect x="96" y="358" width="156" height="32" rx="5" fill="rgba(255,255,255,.07)"/>
+        <path d="M150 374h40" stroke="rgba(255,255,255,.25)" stroke-width="5" stroke-linecap="round"/>
+        <!-- 底部品牌条 -->
+        <rect x="84" y="424" width="180" height="30" rx="8" fill="rgba(255,255,255,.05)"/>
+        <path d="M100 439h48" stroke="rgba(255,138,92,.55)" stroke-width="4" stroke-linecap="round"/>
+        <path d="M160 439h32" stroke="rgba(255,255,255,.18)" stroke-width="4" stroke-linecap="round"/>
+        <rect x="278" y="424" width="64" height="30" rx="8" fill="rgba(255,138,92,.16)" stroke="rgba(255,138,92,.3)"/>
+        <path d="M296 439h28" stroke="rgba(255,138,92,.8)" stroke-width="4" stroke-linecap="round"/>
+        <!-- 脚 -->
+        <rect x="84" y="482" width="30" height="8" rx="4" fill="rgba(255,255,255,.16)"/>
+        <rect x="306" y="482" width="30" height="8" rx="4" fill="rgba(255,255,255,.16)"/>
+      </svg>
+      <div class="float-tag t1"><i>1</i>接通电源开机</div>
+      <div class="float-tag t2"><i>2</i>连网 + 绑账户</div>
+      <div class="float-tag t3"><i>3</i>下一单测试</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 上手五步 ================= -->
+<div class="steps-wrap" id="steps">
+  <div class="wrap">
+    <div class="steps-card">
+      <div class="steps-head">
+        <div>
+          <h2>开户后照着走：5 步跑通第一单</h2>
+          <p>每一步都配有对应视频，按序完成，当天即可正常售卖。</p>
+        </div>
+        <a href="#videos" style="font-size:13.5px;font-weight:700;color:var(--brand-deep)">直接看全部视频 →</a>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-no">1</div>
+          <h3>通电开机</h3>
+          <p>接通电源并完成开机自检，确认屏幕、照明与温控状态正常</p>
+          <span class="t">约 4 分钟</span>
+        </div>
+        <div class="step">
+          <div class="step-no">2</div>
+          <h3>开户与收款绑定</h3>
+          <p>联系售后开通管理后台账户，完成收款渠道绑定与到账确认</p>
+          <span class="t">约 10 分钟</span>
+        </div>
+        <div class="step">
+          <div class="step-no">3</div>
+          <h3>商品建档与定价</h3>
+          <p>在后台建立商品档案，设置售价、库存及对应货道编号</p>
+          <span class="t">约 8 分钟</span>
+        </div>
+        <div class="step">
+          <div class="step-no">4</div>
+          <h3>货道布货</h3>
+          <p>按货道规格布放商品，调整间距与容量，确保出货顺畅</p>
+          <span class="t">约 6 分钟</span>
+        </div>
+        <div class="step">
+          <div class="step-no">5</div>
+          <h3>试单验收</h3>
+          <p>完成一笔真实测试订单，核对支付、出货与后台流水是否一致</p>
+          <span class="t">约 3 分钟</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 视频库 ================= -->
+<section class="section" id="videos">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="sec-label">Video Library</span>
+        <h2>视频教程库</h2>
+        <p class="desc">按场景分好类，点开任意一张卡片即可播放。手机、电脑、平板上都能直接看。</p>
+      </div>
+      <a href="#contact" style="font-size:13.5px;font-weight:700;color:var(--brand-deep)">视频没讲清楚的，找售后 →</a>
+    </div>
+
+    <div class="notice">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+      <span><b>视频陆续上线中：</b>部分卡片已经可以直接播放，其余点开是占位提示。把视频给我后我按编号填进去，页面结构不用动。</span>
+    </div>
+
+    <div class="filter-bar" id="filterBar">
+      <div class="tabs" id="tabs" role="tablist" aria-label="视频分类"></div>
+      <label class="filter-search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="filterInput" type="search" placeholder="在教程里搜关键词" aria-label="在教程里搜索关键词" autocomplete="off" />
+      </label>
+    </div>
+
+    <div class="result-line">
+      <span id="resultText">共 <b>20</b> 段视频</span>
+      <button type="button" class="clear-btn" id="clearBtn" hidden>清除筛选</button>
+    </div>
+
+    <div class="v-grid" id="grid"></div>
+
+    <div class="empty" id="empty" hidden>
+      <h3>没找到相关视频</h3>
+      <p>换个关键词试试，或者直接打电话找售后，我们远程帮你看。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 故障速查 ================= -->
+<section class="section" id="faq">
+  <div class="wrap">
+    <div class="faq-layout">
+      <div class="faq-side">
+        <span class="sec-label">Quick Check</span>
+        <h2>常见故障，<br>先花 30 秒自己查</h2>
+        <p>下面几个是客户最常问的。按顺序做完，大部分问题当场就能解决，不用等师傅上门。</p>
+        <div class="hint">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a6 6 0 0 0-3 11v2h6v-2a6 6 0 0 0-3-11Z"/><path d="M10 20h4"/></svg>
+          <span>动手前先做一件事：<b>断电再检查，别带电拔插线。</b></span>
+        </div>
+      </div>
+
+      <div class="acc" id="acc">
+        <details class="item" open>
+          <summary><span class="q">01</span>付了钱，机器不出货<span class="arw"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+          <div class="acc-body">
+            <ol>
+              <li>看屏幕有没有提示货道号，先记下是哪一道。</li>
+              <li>打开后台看这笔订单状态：是「支付成功未出货」还是「已退款」。</li>
+              <li>断电 10 秒再上电，让货道电机复位，多数卡货这样就能恢复。</li>
+              <li>还不出货就打开仓门，检查该货道商品是不是卡在弹簧中间或卡在玻璃口。</li>
+            </ol>
+            <button type="button" class="watch" data-open="v14">看视频：不出货 / 卡货现场处理</button>
+          </div>
+        </details>
+
+        <details class="item">
+          <summary><span class="q">02</span>机器通电了，屏幕不亮<span class="arw"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+          <div class="acc-body">
+            <ol>
+              <li>确认插座有电：插个手机充电器试一下，别只看插排开关。</li>
+              <li>打开机器下方或侧面的电控箱，看空开有没有跳闸，跳了就推上去。</li>
+              <li>检查漏电保护器是否复位，再按一次「开机 / 电源」键。</li>
+            </ol>
+            <button type="button" class="watch" data-open="v2">看视频：第一次通电开机</button>
+          </div>
+        </details>
+
+        <details class="item">
+          <summary><span class="q">03</span>机器不制冷，饮料不冰<span class="arw"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+          <div class="acc-body">
+            <ol>
+              <li>看屏幕温度显示，确认是不是被设成了「常温 / 加热」模式。</li>
+              <li>机器背面离墙要留 10cm 以上，散热被挡住会一直降不下来。</li>
+              <li>听压缩机有没有启动声；完全没声音、且有报错代码，直接联系售后。</li>
+            </ol>
+            <button type="button" class="watch" data-open="v15">看视频：不制冷的 4 个排查点</button>
+          </div>
+        </details>
+
+        <details class="item">
+          <summary><span class="q">04</span>补货后老是卡货、掉不下来<span class="arw"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+          <div class="acc-body">
+            <ol>
+              <li>商品直径要比弹簧间距小 1–2mm，太满会把商品顶住。</li>
+              <li>同一货道只放同规格商品，不要混装大小包。</li>
+              <li>按货道容量装到 8 分满，留出掉落空间。</li>
+            </ol>
+            <button type="button" class="watch" data-open="v7">看视频：调货道间距避免卡货</button>
+          </div>
+        </details>
+
+        <details class="item">
+          <summary><span class="q">05</span>要搬机器 / 换位置，怎么处理<span class="arw"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+          <div class="acc-body">
+            <ol>
+              <li>先断电，把机器里的商品和易掉配件全部取出。</li>
+              <li>搬动前静置 2 小时以上再通电，保护压缩机。</li>
+              <li>到位后重新调平脚轮，避免机身倾斜导致货道不畅。</li>
+            </ol>
+            <button type="button" class="watch" data-open="v17">看视频：断电与搬机恢复步骤</button>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 联系 ================= -->
+<section class="contact" id="contact">
+  <div class="wrap">
+    <div class="contact-card">
+      <div class="contact-inner">
+        <div>
+          <span class="sec-label" style="color:#ff9c74">Support</span>
+          <h2>视频看完还搞不定？<br>直接找我们，别自己硬拆</h2>
+          <p>报修时把机器编号和屏幕提示拍给我们，能省一半沟通时间。</p>
+        </div>
+        <div class="ways">
+          <a class="way" href="tel:4000082585">
+            <span class="way-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.8a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.8 2Z"/></svg></span>
+            <span><span class="way-t">售后电话 · 按 2 转接</span><span class="way-v">400-008-2585</span><span class="way-x">周一至周六 8:00–12:00、13:30–17:30</span></span>
+          </a>
+          <a class="way" href="#contact">
+            <span class="way-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-3.8-.9L3 20.5l1.5-4.2A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4Z"/></svg></span>
+            <span><span class="way-t">微信 · 发视频远程看</span><span class="way-v">bandeng-service</span></span>
+          </a>
+          <a class="way" href="#contact">
+            <span class="way-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0 5 5l-9 9a2.8 2.8 0 0 1-4-4l9-9Z"/><path d="M6 18h.01"/></svg></span>
+            <span><span class="way-t">需要上门 · 一般 48 小时内</span><span class="way-v">点这里提交报修</span></span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 页脚 ================= -->
+<footer>
+  <div class="wrap foot">
+    <div>© 2026 板凳社区 · 售货机客户学院　|　视频仅用于客户操作培训</div>
+    <div class="foot-links">
+      <a href="#videos">视频教程</a>
+      <a href="#faq">故障速查</a>
+      <a href="#contact">联系售后</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= 视频弹窗 ================= -->
+<div class="v-modal" id="vModal" role="dialog" aria-modal="true" aria-labelledby="vTitle">
+  <div class="v-mask" data-close></div>
+  <div class="v-dialog">
+    <button class="v-close" data-close aria-label="关闭视频">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <div class="v-stage" id="vStage"></div>
+    <div class="v-meta">
+      <div class="k" id="vCat"></div>
+      <h3 id="vTitle"></h3>
+      <p id="vDesc"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   视频数据：以后要上视频，只需要给 src 填上文件地址
+   例：src:"videos/01-kaiji.mp4"（把 mp4 放在网站根目录的 videos 文件夹）
+   fb 是备用地址（可选）：src 加载失败时自动切过去
+   src 为空时，点开卡片显示「待上传」占位
+   ========================================================= */
+const CATS = [
+  { id: "all",      name: "全部" },
+  { id: "power",    name: "开机通电",  color: "rgba(255,176,74,.45)" },
+  { id: "setup",    name: "首次调试",  color: "rgba(228,87,46,.45)" },
+  { id: "pay",      name: "支付联网",  color: "rgba(70,140,190,.45)" },
+  { id: "fix",      name: "故障处理",  color: "rgba(214,74,80,.42)" },
+  { id: "care",     name: "日常维护",  color: "rgba(70,150,110,.40)" }
+];
+
+const VIDEOS = [
+  { id:"v2",  cat:"power", title:"第一次通电开机",                 desc:"电源怎么接、空开和漏保在哪、开机自检看什么灯。",       dur:"4:10", must:true },
+  { id:"v3",  cat:"power", title:"主界面信息怎么看",               desc:"货道状态、温度、网络、余额四块信息，一眼判断机器正不正常。", dur:"3:40" },
+  { id:"v4",  cat:"power", title:"玻璃门与锁具的正确开关",         desc:"别硬拉、别忘锁，避免门封条变形和货道错位。",           dur:"2:30" },
+
+  { id:"v5",  cat:"setup", title:"添加商品并设置售价",             desc:"在后台新建商品档案，填写名称与规格，设置售价后保存。",   dur:"0:39", must:true,
+    src:"videos/add-product.mp4",
+    fb:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/P0jrbbok2odD0Ex5TddcMHbun7b" },
+  { id:"v5b", cat:"setup", title:"商品上架与库存设置",             desc:"把商品上架到对应货道，设置库存数量，确认前台可售。",     dur:"1:10",
+    src:"videos/set-stock.mp4",
+    fb:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LMjZb6aEPo2RSexSiU7c7kGYnHf" },
+  { id:"v6",  cat:"setup", title:"上货实操：弹簧货道",             desc:"弹簧货道怎么摆货、装到几分满、怎么避免挤压卡货。",       dur:"0:55",
+    src:"videos/spring-loading.mp4",
+    fb:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AHoYbHvy0o1KSaxBUHFcEssPnQd" },
+  { id:"v7",  cat:"setup", title:"调货道间距，避免卡货",           desc:"商品直径和弹簧间距怎么配，多宽算合适。",               dur:"3:55" },
+  { id:"v9",  cat:"setup", title:"温控设置：调节制冷温度",         desc:"在面板上调节制冷温度，设定目标温度并确认生效。",         dur:"0:25",
+    src:"videos/temp-control.mp4",
+    fb:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZFKtbLjpLoTe7YxjSVNcf9DlnVw" },
+
+  { id:"v10", cat:"pay",   title:"连 WiFi 或插 4G 卡",             desc:"配网步骤、信号强弱判断，连不上时的替代方案。",         dur:"4:35", must:true },
+  { id:"v11", cat:"pay",   title:"绑定收款账户并测试扫码",         desc:"微信 / 支付宝开通、绑定、用自己手机付一笔验证。",       dur:"5:10", must:true },
+  { id:"v12", cat:"pay",   title:"支付成功但不出货的排查",         desc:"先看订单状态，再查货道与电机，三步定位。",             dur:"3:30" },
+  { id:"v13", cat:"pay",   title:"后台看订单与对账",               desc:"每天花 1 分钟核对，钱和货对不上能马上发现。",           dur:"4:00" },
+
+  { id:"v14", cat:"fix",   title:"不出货 / 卡货的现场处理",        desc:"断电复位、开仓取货、判断是商品问题还是电机问题。",     dur:"5:50", must:true },
+  { id:"v15", cat:"fix",   title:"不制冷：先看这 4 个地方",        desc:"模式、散热、门封、压缩机声音，按顺序排。",             dur:"4:45" },
+  { id:"v16", cat:"fix",   title:"屏幕黑屏 / 触屏没反应",          desc:"电源、排线、重启三步，判断要不要报修。",               dur:"3:35" },
+  { id:"v17", cat:"fix",   title:"断电跳闸后的恢复步骤",           desc:"搬机、停电、雷雨之后怎么安全恢复运行。",               dur:"3:15" },
+  { id:"v18", cat:"fix",   title:"常见报错代码对照与复位",         desc:"屏幕上的错误码分别是什么意思，哪些能自己清。",         dur:"4:30" },
+
+  { id:"v19", cat:"care",  title:"每周 10 分钟清洁保养清单",       desc:"擦拭、除霜、清取货口，延长机器寿命。",                 dur:"4:05" },
+  { id:"v20", cat:"care",  title:"补货与临期商品检查",             desc:"先进先出、临期标记，减少损耗。",                       dur:"3:20" },
+  { id:"v21", cat:"care",  title:"长期不用机器怎么存放",           desc:"断电、清空、防潮，重新启用前要做什么。",               dur:"3:00" }
+];
+
+/* 板块图标 */
+const ART = {
+  power: `<svg class="art" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M60 14v34"/><path d="M42 24a34 34 0 1 0 36 0"/></svg>`,
+  setup: `<svg class="art" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M26 36h68M26 60h68M26 84h68"/><circle cx="46" cy="36" r="8" fill="#15110e"/><circle cx="78" cy="60" r="8" fill="#15110e"/><circle cx="40" cy="84" r="8" fill="#15110e"/></svg>`,
+  pay:   `<svg class="art" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="26" y="26" width="28" height="28" rx="4"/><rect x="66" y="26" width="28" height="28" rx="4"/><rect x="26" y="66" width="28" height="28" rx="4"/><path d="M66 66h10v10H66zM86 66h8v8h-8zM66 86h8v8h-8zM86 86h8v8h-8z"/></svg>`,
+  fix:   `<svg class="art" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M74 30a20 20 0 0 0 24 24L60 92a11 11 0 0 1-16-16l38-38Z"/><path d="M34 34l10 10M26 46l10 10"/></svg>`,
+  care:  `<svg class="art" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M60 24c12 14 20 24 20 34a20 20 0 0 1-40 0c0-10 8-20 20-34Z"/><path d="M60 50v20"/></svg>`
+};
+
+const state = { cat: "all", q: "" };
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const catOf = id => CATS.find(c => c.id === id) || CATS[0];
+
+/* ---------- 渲染分类 tab ---------- */
+const tabsEl = $("#tabs");
+CATS.forEach(c => {
+  const b = document.createElement("button");
+  b.className = "tab" + (c.id === "all" ? " on" : "");
+  b.type = "button";
+  b.dataset.cat = c.id;
+  b.setAttribute("role", "tab");
+  b.setAttribute("aria-selected", c.id === "all" ? "true" : "false");
+  b.textContent = c.name;
+  b.addEventListener("click", () => { state.cat = c.id; syncTabs(); render(); });
+  tabsEl.appendChild(b);
+});
+function syncTabs(){
+  $$(".tab", tabsEl).forEach(t => {
+    const on = t.dataset.cat === state.cat;
+    t.classList.toggle("on", on);
+    t.setAttribute("aria-selected", on ? "true" : "false");
+  });
+}
+
+/* ---------- 渲染视频卡片 ---------- */
+function matched(){
+  const q = state.q.trim().toLowerCase();
+  return VIDEOS.filter(v => {
+    const okCat = state.cat === "all" || v.cat === state.cat;
+    if (!okCat) return false;
+    if (!q) return true;
+    const catName = catOf(v.cat).name;
+    return (v.title + v.desc + catName).toLowerCase().includes(q);
+  });
+}
+
+function render(){
+  const list = matched();
+  const grid = $("#grid");
+  grid.innerHTML = list.map(v => {
+    const c = catOf(v.cat);
+    return `
+    <div class="v-card" role="button" tabindex="0" data-id="${v.id}" aria-label="打开视频：${v.title}">
+      <div class="thumb" style="--glow:${c.color}">
+        <div class="grain"></div>
+        ${ART[v.cat] || ART.setup}
+        ${v.must ? `<span class="badge-must">必看</span>` : ""}
+        <span class="play" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
+        </span>
+        <span class="dur">${v.dur}</span>
+      </div>
+      <div class="v-body">
+        <span class="v-cat">${c.name}</span>
+        <span class="v-title">${v.title}</span>
+        <span class="v-desc">${v.desc}</span>
+        <span class="v-foot">${v.must ? "新手必看" : "按需查看"}<i class="dot"></i>手机可看</span>
+      </div>
+    </div>`;
+  }).join("");
+
+  $("#resultText").innerHTML = `共 <b>${list.length}</b> 段视频` +
+    (state.cat !== "all" ? ` · ${catOf(state.cat).name}` : "") +
+    (state.q.trim() ? ` · 关键词「${esc(state.q.trim())}」` : "");
+  $("#empty").hidden = list.length !== 0;
+  grid.hidden = list.length === 0;
+  $("#clearBtn").hidden = !(state.q.trim() || state.cat !== "all");
+
+  $$(".v-card", grid).forEach(el => {
+    el.addEventListener("click", () => openVideo(el.dataset.id));
+    el.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " "){ e.preventDefault(); openVideo(el.dataset.id); }
+    });
+  });
+}
+
+function esc(s){ return String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+
+/* ---------- 搜索 ---------- */
+const heroInput = $("#searchInput");
+const filterInput = $("#filterInput");
+
+function applyQuery(v, scroll){
+  state.q = v;
+  heroInput.value = v;
+  filterInput.value = v;
+  render();
+  if (scroll) $("#videos").scrollIntoView({ behavior:"smooth", block:"start" });
+}
+
+$("#searchForm").addEventListener("submit", e => {
+  e.preventDefault();
+  applyQuery(heroInput.value, true);
+});
+$$(".chip").forEach(ch => {
+  ch.addEventListener("click", () => applyQuery(ch.dataset.q, true));
+});
+filterInput.addEventListener("input", () => applyQuery(filterInput.value, false));
+$("#clearBtn").addEventListener("click", () => applyQuery("", false));
+
+/* ---------- 视频弹窗 ---------- */
+const modal = $("#vModal");
+const stage = $("#vStage");
+let lastFocus = null;
+
+function openVideo(id){
+  const v = VIDEOS.find(x => x.id === id);
+  if (!v) return;
+  const c = catOf(v.cat);
+  lastFocus = document.activeElement;
+
+  $("#vCat").textContent = c.name + (v.must ? " · 新手必看" : "");
+  $("#vTitle").textContent = v.title;
+  $("#vDesc").textContent = v.desc;
+
+  if (v.src){
+    stage.innerHTML = `<video src="${v.src}" controls autoplay playsinline preload="metadata"></video>`;
+    const vid = stage.querySelector("video");
+    /* 站点内视频优先；万一文件没传上去，自动回退到已托管的一份，页面不会黑屏 */
+    let fellBack = false;
+    vid.addEventListener("error", () => {
+      if (!fellBack && v.fb){
+        fellBack = true;
+        vid.src = v.fb;
+        vid.play().catch(() => {});
+      }
+    });
+  } else {
+    stage.innerHTML = `
+      <div class="v-holder">
+        <div class="ico">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5v13l11-6.5z"/></svg>
+        </div>
+        <h3>这段视频正在上传</h3>
+        <p>版式已就位，视频文件放进来就能直接播放，页面不用再改。</p>
+        <span class="file">${v.id}.mp4</span>
+      </div>`;
+  }
+  modal.classList.add("on");
+  document.body.classList.add("lock");
+  $(".v-close").focus({ preventScroll:true });
+}
+
+function closeVideo(){
+  modal.classList.remove("on");
+  document.body.classList.remove("lock");
+  const vid = stage.querySelector("video");
+  if (vid){ vid.pause(); vid.removeAttribute("src"); vid.load(); }
+  stage.innerHTML = "";
+  if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll:true });
+}
+
+modal.addEventListener("click", e => {
+  if (e.target.closest("[data-close]")) closeVideo();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && modal.classList.contains("on")) closeVideo();
+});
+
+/* 故障速查里的「看视频」按钮 */
+$$("[data-open]").forEach(b => {
+  b.addEventListener("click", () => openVideo(b.dataset.open));
+});
+
+/* ---------- 导航吸顶阴影 ---------- */
+const nav = $("#nav");
+const onScroll = () => nav.classList.toggle("solid", window.scrollY > 24);
+onScroll();
+window.addEventListener("scroll", onScroll, { passive:true });
+
+/* ---------- 初始渲染 ---------- */
+render();
+</script>
+</body>
+</html>
